@@ -82,7 +82,7 @@ RPG Maker 不需要切换语言，直接启动游戏。
 
 **写入了什么**（MV 打包版都在 `www/` 下）：
 
-- `data/gt_translation.json`：译文表。不要手改，下次写入会覆盖。要改译文请用「校对」页。
+- `data/gt_translation.json`：译文表。不要手改，下次写入会重新生成（不是这个项目上次写入的会先另存为 `data/gt_translation.json.bak.<时间戳>`）。要改译文请用「校对」页。
 - `js/plugins/Translation_MV.js` 或 `Translation_MZ.js`：翻译插件。
 - `fonts/` 里的 `NotoSansSC-Regular.ttf` 和 `gt_OFL.txt`：中文字体及其许可证。字体约 10 MB。
 - `js/plugins.js`：加一行，启用翻译插件。第一次改之前备份成 `js/plugins.js.bak`。
@@ -95,7 +95,7 @@ RPG Maker 不需要切换语言，直接启动游戏。
 
 **撤销**（暂不支持自动还原，顺序不能反）：
 
-1. 在 `js/plugins.js` 里把 `Translation_MV` 或 `Translation_MZ` 那一条的 `status` 改成 `false`，或删掉这一条。
+1. 在 `js/plugins.js` 里把 `Translation_MV` 或 `Translation_MZ` 那一条的 `status` 改成 `false`，或删掉这一条（改成 `false` 后再回写，工具不会把它重新打开）。
 2. 再删除 `js/plugins/Translation_M*.js`、`data/gt_translation.json`，以及 `fonts/` 里工具放入的字体和 `gt_OFL.txt`。
 
 只删插件文件的话，游戏启动会报「Failed to load」。详细说明见 [FAQ](FAQ.md) 第 10 条。
@@ -134,6 +134,9 @@ RPG Maker 不需要切换语言，直接启动游戏。
 - **插件命令和脚本**：事件里的插件命令、脚本命令，以及 XP / VX / VX Ace 的 Scripts（Ruby 代码）。
 - **备注和注释**：数据库的备注栏（note）、事件注释。
 - **开关名和变量名**。
+- **图片选项**（MV / MZ）：选项文字（第一个 `|` 之前的部分）和 `img/` 下某张图片同名（不分大小写）时保持原文。
+  图片选项插件把这类选项当作图片文件名，翻译后会找不到图片、报「Failed to load」；
+  没用这类插件的游戏里，恰好和某张图片同名的普通选项也保持原文，见 [FAQ](FAQ.md) 第 76 条。
 - **图片里的文字**。
 
 XP 和 VX 的部分系统词条（比如菜单项）目前也不提取，会保持原文。
@@ -147,6 +150,7 @@ XP 和 VX 的部分系统词条（比如菜单项）目前也不提取，会保�
 | MV / MZ 进游戏还是原文 | 确认 `js/plugins.js` 里翻译插件那一条的 `status` 是 `true`。用的是试译，或校对后没写入时，到「回写」页注入 |
 | MV / MZ 提示检测到自带的本地化框架 | 这类游戏从自己的语言库取文字，会绕过翻译插件，游戏里可能不显示中文。先试译，再进游戏确认 |
 | MV / MZ 提示 `js/plugins.js` 无法解析 | 工具不会动这个文件，要你手动启用插件 |
+| MV / MZ 回写报告说插件「已注册但被关闭」 | `js/plugins.js` 里翻译插件那一条是关着的（可能是你自己关的，或别人分享的补丁里就是关着的）。在 RPG Maker 编辑器的插件管理里打开它，或把 `status` 改成 `true`；工具不会替你打开 |
 | 启动报「Failed to load」 | 只删了插件文件。见上面的撤销步骤 |
 | XP / VX / VX Ace 中文显示成方块 | 见上面「字体」 |
 | XP / VX / VX Ace 提示「没有改动游戏数据」或「写回译文到游戏文件失败」 | 游戏数据没动，译文也已保存。关掉游戏，确认磁盘放得下一份归档备份，到「回写」页点「执行回写(N 处)」重试 |
@@ -169,7 +173,7 @@ XP 和 VX 的部分系统词条（比如菜单项）目前也不提取，会保�
 
 **可以把翻好的游戏分享给别人吗？**
 
-XP / VX / VX Ace 的输出包含游戏原始内容，不能作为补丁传播。其他情况见 [FAQ](FAQ.md) 第 21 条。
+整个游戏不能分享。MV / MZ 可以分享 `data/gt_translation.json`、`js/plugins/Translation_MV.js`（或 `Translation_MZ.js`），以及 `fonts/` 里的 `NotoSansSC-Regular.ttf` 和 `gt_OFL.txt`（字体和许可证要一起发）；MV 打包版都在 `www/` 下。`js/plugins.js` 是游戏自己的插件表，不要分享：请对方先把自己的 `js/plugins.js` 复制一份备用，再照你那份把 `Translation_MV`（或 `Translation_MZ`）那一条加在 `$plugins =` 后面方括号里最后一条的后面（和前一条之间用英文逗号隔开），`status` 为 `true`；改完游戏打不开就换回备份。`gt_translation.json` 里逐句带着原文，分享前要确认游戏的授权允许；分享时写明是 AI 机翻、所用的模型和补丁对应的游戏版本（版本对不上时会有一部分是原文）。XP / VX / VX Ace 的输出就是改写后的游戏数据文件，不能作为补丁传播。游戏目录里的 `.gt/` 文件夹和 `.bak` 都不要发给别人。详见 [FAQ](FAQ.md) 第 21 条。
 
 ## 相关文档
 
